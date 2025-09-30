@@ -130,16 +130,16 @@ unsafe impl<T> Storage for Slice<T> {
     }
 }
 
-#[cfg(feature = "alloc")]
+#[cfg(any(feature = "alloc", feature = "heapless"))]
 pub struct Heap<T> {
     ptr: *mut MaybeUninit<T>,
     len: usize,
 }
-#[cfg(feature = "alloc")]
+#[cfg(any(feature = "alloc", feature = "heapless"))]
 unsafe impl<T> Send for Heap<T> where T: Send {}
-#[cfg(feature = "alloc")]
+#[cfg(any(feature = "alloc", feature = "heapless"))]
 unsafe impl<T> Sync for Heap<T> where T: Send {}
-#[cfg(feature = "alloc")]
+#[cfg(any(feature = "alloc", feature = "heapless"))]
 unsafe impl<T> Storage for Heap<T> {
     type Item = T;
     #[inline]
@@ -151,7 +151,7 @@ unsafe impl<T> Storage for Heap<T> {
         self.len
     }
 }
-#[cfg(feature = "alloc")]
+#[cfg(any(feature = "alloc"))]
 impl<T> Heap<T> {
     /// Create a new heap storage with exact capacity.
     pub fn new(capacity: usize) -> Self {

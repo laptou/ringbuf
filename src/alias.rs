@@ -7,9 +7,11 @@ use super::{
 };
 
 #[cfg(all(feature = "alloc", not(feature = "portable-atomic")))]
-pub use alloc::sync::Arc;
+pub use alloc::{sync::Arc, boxed::Box};
 #[cfg(all(feature = "alloc", feature = "portable-atomic"))]
-pub use portable_atomic_util::Arc;
+pub use {portable_atomic_util::Arc, alloc::boxed::Box};
+#[cfg(all(not(feature = "alloc"), feature = "heapless", feature = "portable-atomic"))]
+pub use heapless::pool::{arc::Arc, boxed::Box};
 
 /// Stack-allocated ring buffer with static capacity.
 ///

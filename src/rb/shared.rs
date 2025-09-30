@@ -1,5 +1,5 @@
 use super::{macros::rb_impl_init, utils::ranges};
-#[cfg(feature = "alloc")]
+#[cfg(any(feature = "alloc", all(feature = "portable-atomic", feature = "heapless")))]
 use crate::traits::Split;
 use crate::{
     storage::Storage,
@@ -17,12 +17,14 @@ use core::{
 };
 use crossbeam_utils::CachePadded;
 
+#[cfg(any(feature = "alloc", all(feature = "portable-atomic", feature = "heapless")))]
+use crate::alias::Arc;
+#[cfg(feature = "alloc")]
+use crate::alias::Box;
 #[cfg(not(feature = "portable-atomic"))]
 use core::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 #[cfg(feature = "portable-atomic")]
 use portable_atomic::{AtomicBool, AtomicUsize, Ordering};
-#[cfg(feature = "alloc")]
-use {crate::alias::Arc, alloc::boxed::Box};
 
 /// Ring buffer that can be shared between threads.
 ///
@@ -151,7 +153,7 @@ impl<S: Storage + ?Sized> Drop for SharedRb<S> {
     }
 }
 
-#[cfg(feature = "alloc")]
+#[cfg(any(feature = "alloc"))]
 impl<S: Storage> Split for SharedRb<S> {
     type Prod = CachingProd<Arc<Self>>;
     type Cons = CachingCons<Arc<Self>>;
@@ -178,6 +180,16 @@ impl<S: Storage + ?Sized> Split for Box<SharedRb<S>> {
         Arc::<SharedRb<S>>::from(self).split()
     }
 }
+#[cfg(all(feature = "heapless", feature = "portable-atomic"))]
+impl<S: Storage + ?Sized, P: heapless::pool::arc::ArcPool<Data = SharedRb<S>>> Split for Arc<P> {
+    type Prod = CachingProd<Self>;
+    type Cons = CachingCons<Self>;
+
+    fn split(self) -> (Self::Prod, Self::Cons) {
+        (CachingProd::new(self.clone()), CachingCons::new(self))
+    }
+}
+
 impl<S: Storage + ?Sized> SplitRef for SharedRb<S> {
     type RefProd<'a>
         = CachingProd<&'a Self>

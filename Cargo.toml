@@ -27,8 +27,9 @@ license.workspace = true
 [features]
 default = ["std"]
 std = ["alloc", "portable-atomic?/std", "portable-atomic-util?/std"]
-portable-atomic = ["dep:portable-atomic", "dep:portable-atomic-util"]
+portable-atomic = ["dep:portable-atomic", "dep:portable-atomic-util", "heapless?/portable-atomic"]
 alloc = ["portable-atomic-util?/alloc"]
+heapless = ["dep:heapless"]
 bench = []
 test_local = []
 
@@ -36,6 +37,7 @@ test_local = []
 crossbeam-utils = { version = "0.8", default-features = false }
 portable-atomic = { version = "1", default-features = false, optional = true }
 portable-atomic-util = { version = "0.2", default-features = false, optional = true }
+heapless = { version = "0.9", default-features = false, optional = true }
 
 [dev-dependencies]
 lock-free-static = "0.2.1"

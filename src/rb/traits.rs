@@ -1,7 +1,6 @@
 use crate::traits::RingBuffer;
 #[cfg(feature = "alloc")]
 use {crate::alias::Arc, alloc::rc::Rc};
-
 /// Abstract pointer to the owning ring buffer.
 ///
 /// # Safety
@@ -26,4 +25,11 @@ unsafe impl<B: RingBuffer + ?Sized> RbRef for Rc<B> {
 #[cfg(feature = "alloc")]
 unsafe impl<B: RingBuffer + ?Sized> RbRef for Arc<B> {
     type Rb = B;
+}
+#[cfg(all(feature = "heapless", feature = "portable-atomic"))]
+unsafe impl<P: heapless::pool::arc::ArcPool> RbRef for heapless::pool::arc::Arc<P>
+where
+    P::Data: RingBuffer,
+{
+    type Rb = P::Data;
 }
